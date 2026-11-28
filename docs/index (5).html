@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZuskyTo</title>
+<style>
+  :root { color-scheme: light; box-sizing: border-box; --serif: Georgia, "Times New Roman", serif; --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --col: 640px; }
+  *, *::before, *::after { box-sizing: inherit; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: #000; }
+  body { font-family: var(--sans); color: #000; min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+  main { background: #fff; flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: calc(32px + env(safe-area-inset-top, 0px)) 32px 64px; }
+  .home { color: #000; text-decoration: none; }
+  h1 { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; margin: 0; font-family: var(--serif); font-size: clamp(24px, 5vw, 32px); font-weight: 300; letter-spacing: 0.14em; color: #000; }
+  .wave { display: block; width: 132px; height: 8px; margin: 8px 0 0; overflow: hidden; }
+  .wave svg { width: 200%; height: 100%; animation: slide 2s linear infinite; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  .view { width: 100%; max-width: var(--col); margin-top: 48px; animation: fade .35s ease; }
+  .back { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 26px; margin-top: 28px; border: 1px solid #000; background: #fff; color: #000; text-decoration: none; font: 300 13px var(--sans); transition: background .2s, color .2s; }
+  .back:hover, .back:focus-visible { background: #000; color: #fff; outline: none; }
+  .back + .view { margin-top: 24px; }
+  .label { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; font-size: 10px; font-weight: 400; letter-spacing: 0.32em; color: #000; }
+
+  #home { margin-top: 24px; }
+  .intro { margin: 0 0 40px; font-family: var(--serif); font-size: 15px; font-weight: 300; line-height: 1.8; letter-spacing: 0.02em; color: #000; }
+
+  .entry { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid #000; }
+  .entry h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 16px; font-weight: 300; letter-spacing: 0.04em; }
+  .entry p { margin: 0; font-size: 12px; font-weight: 300; line-height: 1.7; }
+  .entry small { font-size: 9px; font-weight: 300; letter-spacing: 0.18em; white-space: nowrap; }
+  .ctitle { margin: 0 0 14px; font-family: var(--serif); font-size: 20px; font-weight: 300; letter-spacing: 0.06em; }
+  .accs { border-bottom: 1px solid #000; }
+  .acc { border-top: 1px solid #000; }
+  .acc summary { list-style: none; cursor: pointer; display: flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: 10px; font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase; color: #000; transition: background .2s, color .2s, padding .2s; }
+  .acc summary::-webkit-details-marker { display: none; }
+  .acc summary::marker { content: ""; }
+  .acc summary:hover, .acc summary:focus-visible { background: #000; color: #fff; padding: 0 14px; outline: none; }
+  .acc[open] > summary { font-weight: 400; }
+  .accbody { padding: 0 0 0 18px; animation: fade .3s ease; }
+  .accbody:empty { min-height: 44px; }
+  .acc.sub { border-top: 1px solid #000; border-left: 1px solid #000; }
+  .acc.sub summary { padding-left: 14px; }
+  .acc.sub summary:hover, .acc.sub summary:focus-visible { padding-left: 24px; }
+  .acc.sub[open] { margin-bottom: 18px; border-bottom: 1px solid #000; }
+  #updatesList { padding: 0 0 8px 0; }
+  #updatesList .entry { text-decoration: none; color: #000; }
+  #updatesList a.entry:hover h3, #updatesList a.entry:focus-visible h3 { text-decoration: underline; outline: none; }
+  .entry { flex-wrap: wrap; }
+  .entry .full { display: block; margin-top: 6px; font-size: 9px; font-weight: 300; letter-spacing: 0.18em; }
+
+  dialog { width: min(calc(100% - 40px), var(--col)); margin: auto; padding: 24px; border: 1px solid #000; background: #fff; color: #000; animation: fade .25s ease; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  .dhead { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; }
+  .dhead .label { margin: 0; }
+  #aboutClose, #postsClose, #vaultSearchBtn { width: 26px; height: 22px; padding: 0; border: 1px solid #000; background: #fff; color: #000; font: 300 14px/1 var(--sans); cursor: pointer; transition: background .2s, color .2s; }
+  #aboutClose:hover, #aboutClose:focus-visible, #postsClose:hover, #postsClose:focus-visible, #vaultSearchBtn:hover, #vaultSearchBtn:focus-visible, #vaultSearchBtn[aria-expanded="true"] { background: #000; color: #fff; outline: none; }
+  dialog .intro { margin: 0; }
+
+  .vtitle { margin: 0 0 20px; font-family: var(--serif); font-size: 20px; font-weight: 300; letter-spacing: 0.06em; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  .vtitle2 { margin-top: 44px; }
+  .vault + .vault { margin-top: 22px; }
+  .vault { width: 100%; border-collapse: collapse; table-layout: fixed; background: #000; color: #fff; }
+  .vault th { padding: 18px 22px 14px; text-align: left; font-size: 10px; font-weight: 400; letter-spacing: 0.32em; text-transform: uppercase; border-bottom: 1px solid #fff; }
+  .vault td { height: 54px; padding: 0 22px; text-align: left; vertical-align: middle; font-size: 11px; font-weight: 300; letter-spacing: 0.14em; border-bottom: 1px solid #333; }
+  .vault tbody tr:last-child td { border-bottom: 0; }
+  .vault td:last-child { width: 30%; text-align: right; }
+  .vault td small { margin-left: 8px; font-size: 9px; letter-spacing: 0.18em; color: #999; }
+  .vault .enter { padding: 0; border: 0; background: none; color: #fff; font: 300 10px var(--sans); letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; transition: opacity .2s; }
+  .vault .enter::after { content: " \2192"; letter-spacing: 0; }
+  .vault .enter:hover, .vault .enter:focus-visible { opacity: .55; outline: none; }
+  .folders { display: flex; flex-wrap: wrap; gap: 22px 28px; padding: 8px 0; }
+  .folder { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #999; cursor: not-allowed; user-select: none; }
+  .folder span { font-size: 10px; font-weight: 300; letter-spacing: 0.25em; text-transform: uppercase; }
+  .folders.grid { display: grid; grid-template-columns: repeat(auto-fill, 96px); justify-content: start; gap: 22px 10px; }
+  .folders.grid .folder { width: 96px; min-height: 84px; justify-content: flex-start; align-items: center; text-align: center; color: #000; cursor: default; }
+  .folders.grid.off .folder { color: #999; cursor: not-allowed; }
+  .folders.grid .folder span { max-width: 100%; font-size: 9px; letter-spacing: 0.14em; line-height: 1.5; overflow-wrap: anywhere; }
+  .folder span.locked { filter: blur(5px); user-select: none; -webkit-user-select: none; }
+  .folders.grid .folder { -webkit-touch-callout: none; }
+  .folder { position: relative; }
+  .holdtimer { position: absolute; top: 0; left: 50%; width: 44px; height: 44px; margin-left: -22px; display: flex; align-items: center; justify-content: center; background: #fff; color: #000; pointer-events: none; }
+  .holdtimer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .holdtimer b { font: 300 13px var(--sans); letter-spacing: 0; }
+  dialog { max-height: 85vh; overflow-y: auto; }
+  .dtools { display: flex; gap: 6px; }
+  #vaultSearchBtn { display: inline-flex; align-items: center; justify-content: center; }
+  #vaultSearch { display: block; width: 100%; margin: 0 0 18px; padding: 9px 12px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; font: 300 11px var(--sans); letter-spacing: 0.12em; outline: none; }
+  #vaultSearch:focus { box-shadow: inset 0 -2px 0 #000; }
+  .noresults { margin: 0; font-size: 10px; font-weight: 300; letter-spacing: 0.25em; text-transform: uppercase; color: #999; }
+  .dbody { min-height: 80px; }
+  #vaultClose { width: 26px; height: 22px; padding: 0; border: 1px solid #000; background: #fff; color: #000; font: 300 14px/1 var(--sans); cursor: pointer; transition: background .2s, color .2s; }
+  #vaultClose:hover, #vaultClose:focus-visible { background: #000; color: #fff; outline: none; }
+  footer { background: #000; color: #fff; padding: 36px 32px calc(36px + env(safe-area-inset-bottom, 0px)); font-size: 10px; font-weight: 300; letter-spacing: 0.16em; line-height: 1.9; }
+  .fi { max-width: var(--col); }
+  footer p { margin: 0; }
+  .flogo { display: inline-block; margin-bottom: 26px; color: #fff; cursor: default; user-select: none; -webkit-user-select: none; }
+  .flogo .ft { display: block; font-family: var(--serif); font-size: clamp(28px, 6vw, 38px); font-weight: 300; letter-spacing: 0.38em; line-height: 1.2; background: linear-gradient(90deg, #fff 0%, #fff 40%, #7d7d7d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+  .flogo .wave { width: 100%; margin-top: 10px; }
+  .pages { display: flex; gap: 28px; margin-bottom: 18px; }
+  .pages a { color: #fff; text-decoration: none; font-size: 10px; font-weight: 300; letter-spacing: 0.22em; }
+  .pages a:hover, .pages a:focus-visible { opacity: .6; outline: none; }
+
+  .connect { width: 100%; margin: 0 0 24px; border: 0; background: #000; }
+  .connect summary { list-style: none; cursor: pointer; display: flex; align-items: center; height: 30px; padding: 0; border-bottom: 1px solid #fff; font-size: 10px; font-weight: 300; letter-spacing: 0.3em; color: #fff; }
+  .connect summary::-webkit-details-marker { display: none; }
+  .connect summary:hover, .connect summary:focus-visible { opacity: .6; outline: none; }
+  .connect table { width: 100%; table-layout: fixed; border-collapse: collapse; border-top: 0; }
+  .connect table + table { margin-top: 22px; }
+  .connect th, .connect td { text-align: left; padding: 8px 0; font-size: 11px; font-weight: 300; letter-spacing: 0.06em; border-bottom: 1px solid #fff; color: #fff; }
+  .connect th { font-size: 9px; letter-spacing: 0.25em; font-weight: 400; }
+  .connect tr:last-child td { border-bottom: 0; }
+  .connect td a { color: #fff; text-decoration: none; }
+  .connect td a:hover, .connect td a:focus-visible { opacity: .6; outline: none; }
+
+  @media (max-width: 719px) {
+    main { padding-left: 20px; padding-right: 20px; }
+    footer { padding-left: 20px; padding-right: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wave svg { animation: none; } .view { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="#"><h1>ZuskyTo</h1></a>
+  <span class="wave" aria-hidden="true">
+    <svg viewBox="0 0 400 16" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 8 Q 25 0 50 8 T 100 8 T 150 8 T 200 8 T 250 8 T 300 8 T 350 8 T 400 8" fill="none" stroke="#000" stroke-width="1"/>
+    </svg>
+  </span>
+
+  <a class="back" id="backHome" href="#" aria-label="Back to home" hidden>&larr;</a>
+
+  <!-- Landing page -->
+  <section class="view" id="home" aria-label="Home">
+    <h2 class="vtitle">ZuskyTo's Vault</h2>
+    <table class="vault">
+      <thead><tr><th colspan="2">Possessions</th></tr></thead>
+      <tbody>
+        <tr><td>Digital Media</td><td><button type="button" class="enter" data-title="Digital Media" data-key="digital">Enter</button></td></tr>
+        <tr><td>Favorites</td><td><button type="button" class="enter" data-title="Favorites" data-key="favorites">Enter</button></td></tr>
+        <tr><td>Contacts</td><td><button type="button" class="enter" data-title="Contacts" data-key="contacts">Enter</button></td></tr>
+        <tr><td>Shares</td><td><button type="button" class="enter" data-title="Shares" data-key="shares">Enter</button></td></tr>
+        <tr><td>Works</td><td><button type="button" class="enter" data-title="Works" data-key="works">Enter</button></td></tr>
+        <tr><td>All Items</td><td><button type="button" class="enter" data-title="All Items" data-key="allitems">Enter</button></td></tr>
+      </tbody>
+    </table>
+
+    <table class="vault">
+      <thead><tr><th colspan="2">Preferences</th></tr></thead>
+      <tbody>
+        <tr><td>Equipment Choices</td><td><button type="button" class="enter" data-title="Equipment Choices" data-key="equipment">Enter</button></td></tr>
+      </tbody>
+    </table>
+
+    <table class="vault">
+      <thead><tr><th colspan="2">Objectives &amp; Occurence Logs</th></tr></thead>
+      <tbody>
+        <tr><td>Objectives</td><td><button type="button" class="enter" data-title="Objectives" data-key="objectives">Enter</button></td></tr>
+        <tr><td>Occurence</td><td><button type="button" class="enter" data-title="Occurence" data-key="occurence">Enter</button></td></tr>
+      </tbody>
+    </table>
+
+    <table class="vault">
+      <thead><tr><th colspan="2">Chores</th></tr></thead>
+      <tbody>
+        <tr><td>Financial Chore</td><td><button type="button" class="enter" data-title="Financial Chore" data-key="financial">Enter</button></td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="vtitle vtitle2">My Roles</h2>
+    <table class="vault">
+      <thead><tr><th colspan="2">Roles</th></tr></thead>
+      <tbody>
+        <tr><td>Role in Products</td><td><button type="button" class="enter" data-title="Role in Products" data-key="organization">Enter</button></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Separate page: #updates -->
+  <section class="view" id="updatesPage" aria-label="Updates" hidden>
+    <h2 class="label">UPDATES</h2>
+  </section>
+</main>
+
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <div class="dhead"><h2 class="label" id="aboutTitle">ABOUT</h2><button type="button" id="aboutClose" aria-label="Close">&times;</button></div>
+  <p class="intro">ZuskyTo is a centralized digital identity whose purpose is not currently defined. Its profile, activities, and works are publicly accessible for anyone interested in exploring its presence and involvements.</p>
+</dialog>
+
+<dialog id="vaultDialog" aria-labelledby="vaultTitle">
+  <div class="dhead"><h2 class="label" id="vaultTitle"></h2><span class="dtools"><button type="button" id="vaultSearchBtn" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14.5 14.5L21 21" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button><button type="button" id="vaultClose" aria-label="Close">&times;</button></span></div>
+  <input type="search" id="vaultSearch" placeholder="Search" aria-label="Search folders" autocomplete="off" hidden>
+  <div class="dbody" id="vaultBody"></div>
+  <template id="favFolders">
+    <div class="folders grid off">
+      <div class="folder" aria-disabled="true"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M2.5 6.5h7l2 2.5h10v10.5h-19z" fill="none" stroke="currentColor" stroke-width="0.8"/></svg><span>Sounds</span></div>
+      <div class="folder" aria-disabled="true"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M2.5 6.5h7l2 2.5h10v10.5h-19z" fill="none" stroke="currentColor" stroke-width="0.8"/></svg><span>Games</span></div>
+      <div class="folder" aria-disabled="true"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M2.5 6.5h7l2 2.5h10v10.5h-19z" fill="none" stroke="currentColor" stroke-width="0.8"/></svg><span>Series</span></div>
+      <div class="folder" aria-disabled="true"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M2.5 6.5h7l2 2.5h10v10.5h-19z" fill="none" stroke="currentColor" stroke-width="0.8"/></svg><span>Specific Videos</span></div>
+      <div class="folder" aria-disabled="true"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M2.5 6.5h7l2 2.5h10v10.5h-19z" fill="none" stroke="currentColor" stroke-width="0.8"/></svg><span>Specific Photos</span></div>
+      <div class="folder" aria-disabled="true"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M2.5 6.5h7l2 2.5h10v10.5h-19z" fill="none" stroke="currentColor" stroke-width="0.8"/></svg><span>Books</span></div>
+      <div class="folder" aria-disabled="true"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M2.5 6.5h7l2 2.5h10v10.5h-19z" fill="none" stroke="currentColor" stroke-width="0.8"/></svg><span>ALL</span></div>
+    </div>
+  </template>
+</dialog>
+
+<dialog id="postsDialog" aria-labelledby="postsTitle">
+  <div class="dhead"><h2 class="label" id="postsTitle">POSTS</h2><button type="button" id="postsClose" aria-label="Close">&times;</button></div>
+  <div class="dbody" id="postsList"></div>
+</dialog>
+
+<footer>
+  <div class="fi">
+    <div class="flogo" aria-label="ZuskyTo">
+      <span class="ft">ZuskyTo</span>
+      <span class="wave" aria-hidden="true">
+        <svg viewBox="0 0 400 16" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 8 Q 25 0 50 8 T 100 8 T 150 8 T 200 8 T 250 8 T 300 8 T 350 8 T 400 8" fill="none" stroke="#fff" stroke-width="1"/>
+        </svg>
+      </span>
+    </div>
+    <nav class="pages">
+      <a href="#about">About</a>
+      <a href="#posts">Posts</a>
+    </nav>
+    <details class="connect">
+      <summary>Connect With ZuskyTo</summary>
+      <table>
+        <thead><tr><th>DIGITAL PLATFORMS</th><th>USERNAME</th></tr></thead>
+        <tbody>
+          <tr><td>YouTube</td><td><a href="https://www.youtube.com/@ZuskyTo" target="_blank" rel="noopener noreferrer">@ZuskyTo</a></td></tr>
+          <tr><td>X</td><td><a href="https://x.com/ZuskyTo" target="_blank" rel="noopener noreferrer">@ZuskyTo</a></td></tr>
+          <tr><td>Instagram</td><td><a href="https://www.instagram.com/ZuskyTo" target="_blank" rel="noopener noreferrer">@ZuskyTo</a></td></tr>
+          <tr><td>DeviantArt</td><td><a href="https://www.deviantart.com/ZuskyTo" target="_blank" rel="noopener noreferrer">@ZuskyTo</a></td></tr>
+          <tr><td>Threads</td><td><a href="https://www.threads.com/@ZuskyTo" target="_blank" rel="noopener noreferrer">@ZuskyTo</a></td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th colspan="2">CONTACT ZUSKYTO</th></tr></thead>
+        <tbody>
+          <tr><td>General Queries &amp; Chat</td><td>@z0ku on Discord</td></tr>
+          <tr><td>Business Purposes</td><td></td></tr>
+        </tbody>
+      </table>
+    </details>
+    <p>&copy; 2020-2026 ZuskyTo. All rights reserved.</p>
+    <p>No part of this site, including its text, images, designs and other content, may be copied, reproduced, distributed or used without prior written permission.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var pages = { "#updates": "updatesPage" };
+  function route() {
+    var target = pages[location.hash] || "home";
+    ["home", "updatesPage"].forEach(function (id) {
+      document.getElementById(id).hidden = id !== target;
+    });
+    document.getElementById("backHome").hidden = target === "home";
+    window.scrollTo(0, 0);
+  }
+  var dlg = document.getElementById("aboutDialog");
+  function openAbout(e) { e.preventDefault(); if (!dlg.open) dlg.showModal(); }
+  document.querySelectorAll("a.home").forEach(function (a) { a.addEventListener("click", openAbout); });
+  document.querySelector('.pages a[href="#about"]').addEventListener("click", openAbout);
+  document.getElementById("aboutClose").addEventListener("click", function () { dlg.close(); });
+  var digital = ["YouTube.com", "X.com", "Instagram.com", "Roblox.com", "GitHub.com", "Rec Room", "Spotify", "ArtOfProblemSolving.com", "Moonton", "Tencent", "Garena", "Activision", "Mojang", "Xbox", "Playstation", "Nintendo", "Speedrun.com", "Supercell", "Epic Games", "VamVR", "OpenAI", "Gemini", "BlueSky", "Threads", "Itch.io", "Google Play Games", { n: "Rule34Videos.com", lock: true }, { n: "Nhentai.com", lock: true }, { n: "Nhentai.to", lock: true }, { n: "Hentaihaven.xxx", lock: true }, "Discord", "Line", "WhatsApp", "Telegram", "Hivetoon.org", "Webtoon", { n: "Mangareader.to", lock: true }, { n: "aniwatchtv.to", lock: true }, { n: "Animixplay.to", lock: true }, "Genshin Impact", "Solo Leveling: Arise", "Wuthering Waves", "Steam", "Unity", "OCW", "Chess.com", "Free Fire Max", "Rockstar Games", "Mobile Legends", "Firefox", "Brave", "Rainbow Six Mobile", "Delta Force", "Warzone Mobile", "Call Of Duty Mobile", "Minecraft Pocket Edition", { n: "Tlauncher", lock: true }, "Ubisoft", "Apple Music", "Google Mail", "Apple Mail", "Outlook Mail", "Arknights", "Electronic Arts", "ClickTeam USA", "Honkai Impact", "The Pokemon Company", "Rovio Entertainment", "Scopely", "Fall Guys", "Fortnite", "Bandai Namco Entertainment", "Gameloft", "Zenless Zone Zero", "Mongil: Star Dive", "AFK Journey", "Live a Date", "Tears of Themis", "Pandaclip: The Black Thief", "Muse Dash", "Capcut", "Adobe", "Netflix", "Amazon", "LinkedIn", "Claude", "Canva", "Reddit", "Crunchyroll", "Twitch TV", "Gacha Life 2", "League Of Legends", "New State Mobile", "Krafton", "Riot Games", "Valorant", "FL Studio", "Avid Pro Tools", "Procreate", "Clip Studio Paint", "Logic Pro", "Steinberg Cubase", "IZotope RX", "FabFilter", "Blender", "Autodesk Maya", "ZBrush", "Houdini", "Coinbase", { n: "Pornhub.com", lock: true }, { n: "XVideos.com", lock: true }, "Character.ai", "Polybuzz.Ai", "Janitorai.com", "Eleven Labs", "Lego.com", "Desmos", "WolframAlpha.com", "arxiv.com", "Scholar.google.com", "Notion", "Brilliant.org", "Duolingo", "CrazyGames.com", "Poki.com", "Nvidia", "Samsung", "Apple", "Google", "Xiaomi", "Pinterest", "eBay.com", "Ikea.com", "researchgate.com", "KhanAcademy.com", "Adidas.com", "nike.com", "Zenodo.org", "Pokemon GO", "Geometry Dash", "OSU!", "UNO!™", "Wikipedia", "Fandoms", "OnlyFans.com"];
+  var folderSvg = '<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M2.5 6.5h7l2 2.5h10v10.5h-19z" fill="none" stroke="currentColor" stroke-width="0.8"/></svg>';
+  function digitalFolders() {
+    var wrap = document.createElement("div");
+    wrap.className = "folders grid";
+    wrap.innerHTML = digital.map(function () { return '<div class="folder">' + folderSvg + '<span></span></div>'; }).join("");
+    wrap.querySelectorAll(".folder").forEach(function (f, i) {
+      var item = digital[i], sp = f.querySelector("span");
+      if (typeof item === "string") { sp.textContent = item; f.dataset.s = item; return; }
+      // Locked name: blurred placeholder until the folder icon is held for 10 seconds
+      sp.textContent = "Xxxxxxxxxxxxxxxx";
+      sp.className = "locked";
+      f.dataset.s = "";
+      var t = null, start = 0, HOLD = 10000, C = 125.66;
+      var ov = document.createElement("div");
+      ov.className = "holdtimer"; ov.hidden = true;
+      ov.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" transform="rotate(-90 22 22)"/></svg><b></b>';
+      f.appendChild(ov);
+      var ring = ov.querySelector("circle"), num = ov.querySelector("b");
+      function stop() { if (t) { clearInterval(t); t = null; } ov.hidden = true; }
+      function tick() {
+        var el = Date.now() - start;
+        if (el >= HOLD) { stop(); sp.textContent = item.n; sp.classList.remove("locked"); f.dataset.s = item.n; return; }
+        num.textContent = Math.ceil((HOLD - el) / 1000);
+        ring.setAttribute("stroke-dashoffset", C * (1 - el / HOLD));
+      }
+      f.addEventListener("pointerdown", function (e) {
+        if (e.target.closest("span") || !sp.classList.contains("locked")) return;
+        stop(); start = Date.now(); ov.hidden = false; tick(); t = setInterval(tick, 100);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { f.addEventListener(ev, stop); });
+      f.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    });
+    return wrap;
+  }
+  var vd = document.getElementById("vaultDialog");
+  var vs = document.getElementById("vaultSearch"), vsb = document.getElementById("vaultSearchBtn");
+  function filterFolders() {
+    var q = vs.value.trim().toLowerCase(), body = document.getElementById("vaultBody"), shown = 0;
+    body.querySelectorAll(".folder").forEach(function (f) {
+      var ok = (f.dataset.s !== undefined ? f.dataset.s : f.textContent).toLowerCase().indexOf(q) !== -1; f.hidden = !ok; if (ok) shown++;
+    });
+    var nr = body.querySelector(".noresults");
+    if (nr) nr.remove();
+    if (q && body.querySelector(".folder") && !shown) { nr = document.createElement("p"); nr.className = "noresults"; nr.textContent = "No results"; body.appendChild(nr); }
+  }
+  vsb.addEventListener("click", function () {
+    var open = vs.hidden; vs.hidden = !open; vsb.setAttribute("aria-expanded", open);
+    if (open) vs.focus(); else { vs.value = ""; filterFolders(); }
+  });
+  vs.addEventListener("input", filterFolders);
+
+  document.querySelectorAll(".vault .enter").forEach(function (b) {
+    b.addEventListener("click", function () { document.getElementById("vaultTitle").textContent = b.dataset.title; var body = document.getElementById("vaultBody"); body.innerHTML = ""; if (b.dataset.key === "digital") body.appendChild(digitalFolders()); if (b.dataset.key === "favorites") body.appendChild(document.getElementById("favFolders").content.cloneNode(true)); vs.value = ""; vs.hidden = true; vsb.setAttribute("aria-expanded", "false"); vd.showModal(); });
+  });
+  document.getElementById("vaultClose").addEventListener("click", function () { vd.close(); });
+  // Add posts here, newest first: { t: "Title", d: "24 OCT 2026", x: "Short excerpt" }
+  var posts = [];
+  var pd = document.getElementById("postsDialog");
+  document.getElementById("postsList").innerHTML = posts.map(function (p) {
+    return '<div class="entry"><div><h3>' + p.t + '</h3><p>' + p.x + '</p></div><small>' + p.d + '</small></div>';
+  }).join("");
+  document.querySelector('.pages a[href="#posts"]').addEventListener("click", function (e) { e.preventDefault(); if (!pd.open) pd.showModal(); });
+  document.getElementById("postsClose").addEventListener("click", function () { pd.close(); });
+  document.querySelectorAll("dialog").forEach(function (d) { d.addEventListener("cancel", function (e) { e.preventDefault(); }); });
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
